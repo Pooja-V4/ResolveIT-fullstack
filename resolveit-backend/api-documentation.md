@@ -1,6 +1,6 @@
 # ResolveIT (WORKDESK) – Backend REST API Documentation
 
-> **Status:** Phase 18 Complete (Jakarta Bean Validation hardened across all request DTOs, path IDs, and query parameters). Updated incrementally as each controller phase is implemented.
+> **Status:** Phase 19 Complete (Springdoc OpenAPI / Swagger UI configured with JWT Bearer authentication). Updated incrementally as each controller phase is implemented.
 
 ## Base Conventions
 
@@ -599,6 +599,4 @@ All dashboard endpoints execute PostgreSQL `COUNT` and `GROUP BY` aggregations s
 
 ---
 
-## Upcoming Endpoint Groups
-
-- **Swagger / OpenAPI Bearer Auth Configuration** — Phase 19
+All core REST endpoint groups are now documented and exposed via Swagger UI at `/swagger-ui/index.html` and `/v3/api-docs`.

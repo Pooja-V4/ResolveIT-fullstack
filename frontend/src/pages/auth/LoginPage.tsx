@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Headphones, LockKeyhole, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import { APP_MODE } from "../../config";
 import { useAuth } from "../../contexts/AuthContext";
 import type { Role } from "../../types";
 
@@ -64,7 +65,7 @@ export default function LoginPage() {
             <div className="form-group"><div className="label-row"><label htmlFor="password">Password</label><span>Demo credentials prefilled</span></div><div className="password-input"><input id="password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></div>
             <button className="button primary login-submit" disabled={loading}>{loading ? <span className="spinner" /> : <><LockKeyhole size={18} /> Sign in as {current.label} <ArrowRight size={18} /></>}</button>
           </form>
-          <div className="secure-note"><ShieldCheck size={17} /><span>This demo stores changes locally in this browser.</span></div>
+          <div className="secure-note"><ShieldCheck size={17} /><span>{APP_MODE === "API" ? "Connected to WorkDesk Spring Boot API." : "This demo stores changes locally in this browser."}</span></div>
         </div>
       </section>
     </div>

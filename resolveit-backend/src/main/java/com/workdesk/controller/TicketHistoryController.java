@@ -2,6 +2,8 @@ package com.workdesk.controller;
 
 import com.workdesk.dto.response.TicketStatusHistoryResponse;
 import com.workdesk.service.TicketHistoryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -18,6 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/tickets")
 @Validated
+@Tag(name = "Ticket History", description = "Immutable ticket status transition audit trails")
 public class TicketHistoryController {
 
     private final TicketHistoryService ticketHistoryService;
@@ -26,6 +29,7 @@ public class TicketHistoryController {
         this.ticketHistoryService = ticketHistoryService;
     }
 
+    @Operation(summary = "Get ticket status history", description = "Returns chronological status transitions for a ticket")
     @GetMapping("/{id}/history")
     public ResponseEntity<List<TicketStatusHistoryResponse>> getTicketHistory(
             @PathVariable @Positive(message = "Ticket ID must be positive") Long id) {

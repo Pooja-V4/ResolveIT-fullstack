@@ -57,7 +57,7 @@ export default function DashboardPage() {
         <div className="panel-heading"><div><h2>{user.role === "ADMIN" ? "Recent tickets" : "Recent work"}</h2><p>Latest updates in your workspace</p></div><button className="text-button" onClick={() => navigate("/tickets")}>View all <ArrowRight size={16} /></button></div>
         <div className="table-wrap"><table><thead><tr><th>Ticket</th><th>Category</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead><tbody>{visible.slice(0, 5).map((ticket) => <tr key={ticket.ticket_id} onClick={() => navigate(`/tickets/${ticket.ticket_id}`)}><td><span className="ticket-cell"><small>#{ticket.ticket_id}</small><strong>{ticket.title}</strong></span></td><td>{data.categories.find((c) => c.category_id === ticket.category_id)?.name}</td><td><PriorityBadge priorityId={ticket.priority_id} /></td><td><StatusBadge statusId={ticket.status_id} /></td><td>{formatDate(ticket.updated_at)}</td></tr>)}</tbody></table></div>
       </section>
-      <Modal open={createOpen} title="Create a support ticket" description="Give the support team enough detail to get started." onClose={() => setCreateOpen(false)}><TicketForm onCancel={() => setCreateOpen(false)} onSave={(values) => { const ticket = data.createTicket(values, user.employee_id); setCreateOpen(false); navigate(`/tickets/${ticket.ticket_id}`); }} /></Modal>
+      <Modal open={createOpen} title="Create a support ticket" description="Give the support team enough detail to get started." onClose={() => setCreateOpen(false)}><TicketForm onCancel={() => setCreateOpen(false)} onSave={async (values) => { const ticket = await data.createTicket(values, user.employee_id); setCreateOpen(false); navigate(`/tickets/${ticket.ticket_id}`); }} /></Modal>
     </>
   );
 }

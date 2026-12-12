@@ -6,6 +6,8 @@ import com.workdesk.dto.response.PagedResponse;
 import com.workdesk.dto.response.TicketAssignmentHistoryResponse;
 import com.workdesk.dto.response.TicketResponse;
 import com.workdesk.service.TicketAssignmentService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +29,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1")
 @Validated
+@Tag(name = "Ticket Assignment", description = "Administrative ticket assignment, unassignment, agent queue, and assignment history")
 public class TicketAssignmentController {
 
     private final TicketAssignmentService ticketAssignmentService;
@@ -35,6 +38,7 @@ public class TicketAssignmentController {
         this.ticketAssignmentService = ticketAssignmentService;
     }
 
+    @Operation(summary = "Assign or reassign ticket", description = "Assigns a ticket to an active SUPPORT_AGENT and appends assignment history (ADMIN only)")
     @PatchMapping("/tickets/{id}/assign")
     public ResponseEntity<TicketResponse> assignTicket(
             @PathVariable @Positive(message = "Ticket ID must be positive") Long id,
@@ -42,6 +46,7 @@ public class TicketAssignmentController {
         return ResponseEntity.ok(ticketAssignmentService.assignTicket(id, request));
     }
 
+    @Operation(summary = "Unassign ticket", description = "Clears the assigned support agent and appends assignment history (ADMIN only)")
     @PatchMapping("/tickets/{id}/unassign")
     public ResponseEntity<TicketResponse> unassignTicket(
             @PathVariable @Positive(message = "Ticket ID must be positive") Long id,
@@ -49,6 +54,7 @@ public class TicketAssignmentController {
         return ResponseEntity.ok(ticketAssignmentService.unassignTicket(id, request));
     }
 
+    @Operation(summary = "Get current agent workload queue", description = "Returns paginated tickets assigned to the authenticated SUPPORT_AGENT or ADMIN")
     @GetMapping("/agents/tickets")
     public ResponseEntity<PagedResponse<TicketResponse>> getAgentTickets(
             @RequestParam(defaultValue = "0") int page,
@@ -56,6 +62,7 @@ public class TicketAssignmentController {
         return ResponseEntity.ok(ticketAssignmentService.getAssignedTicketsForCurrentAgent(page, size));
     }
 
+    @Operation(summary = "Get ticket assignment history", description = "Returns chronological assignment, reassignment, and unassignment events")
     @GetMapping("/tickets/{id}/assignment-history")
     public ResponseEntity<List<TicketAssignmentHistoryResponse>> getTicketAssignmentHistory(
             @PathVariable @Positive(message = "Ticket ID must be positive") Long id) {

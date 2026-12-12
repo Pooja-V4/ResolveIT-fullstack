@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { APP_MODE } from "../config";
 import { useAuth } from "../contexts/AuthContext";
 import { useData } from "../contexts/DataContext";
 import { useTheme } from "../contexts/ThemeContext";
@@ -50,7 +51,7 @@ export default function PortalLayout() {
         <header className="topbar">
           <div className="topbar-left"><button className="mobile-menu icon-button" onClick={() => setMobileOpen(true)}><Menu size={21} /></button><div className="breadcrumb"><span>WorkDesk</span><b>/</b><strong>{location.pathname.split("/")[1]?.replace("-", " ") || "dashboard"}</strong></div></div>
           <div className="topbar-actions">
-            <span className="mode-pill"><i /> Demo mode</span>
+            <span className="mode-pill"><i /> {APP_MODE === "API" ? "API mode" : "Demo mode"}</span>
             <button className="icon-button" onClick={toggleTheme} title={`Use ${theme === "light" ? "dark" : "light"} theme`}>{theme === "light" ? <Moon size={19} /> : <Sun size={19} />}</button>
             <button className="icon-button notification-button" onClick={() => navigate("/notifications")}><Bell size={19} />{unread > 0 && <span />}</button>
             <button className="logout-button" onClick={() => { logout(); navigate("/login"); }}><LogOut size={17} /><span>Sign out</span></button>

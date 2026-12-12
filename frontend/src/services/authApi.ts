@@ -1,9 +1,18 @@
 import { api } from "./api";
+import type { BackendAuthResponse, BackendEmployeeResponse } from "./mappers";
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RefreshPayload {
+  refreshToken: string;
+}
 
 export const authApi = {
-  // TODO(api-contract): Define LoginRequest/LoginResponse after token and user DTOs are confirmed.
-  login: (payload: unknown) => api.post<unknown>("/auth/login", payload),
-  refresh: (payload: unknown) => api.post<unknown>("/auth/refresh", payload),
-  logout: () => api.post<unknown>("/auth/logout"),
-  me: () => api.get<unknown>("/auth/me"),
+  login: (payload: LoginPayload) => api.post<BackendAuthResponse>("/auth/login", payload),
+  refresh: (payload: RefreshPayload) => api.post<BackendAuthResponse>("/auth/refresh", payload),
+  logout: (payload?: RefreshPayload) => api.post<void>("/auth/logout", payload),
+  me: () => api.get<BackendEmployeeResponse>("/auth/me"),
 };

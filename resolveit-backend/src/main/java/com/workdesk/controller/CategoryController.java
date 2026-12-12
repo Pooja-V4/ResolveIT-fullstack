@@ -3,6 +3,8 @@ package com.workdesk.controller;
 import com.workdesk.dto.request.CategoryRequest;
 import com.workdesk.dto.response.CategoryResponse;
 import com.workdesk.service.LookupService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
@@ -25,6 +27,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/categories")
 @Validated
+@Tag(name = "Categories", description = "PostgreSQL-backed ticket category lookup and admin management")
 public class CategoryController {
 
     private final LookupService lookupService;
@@ -33,16 +36,19 @@ public class CategoryController {
         this.lookupService = lookupService;
     }
 
+    @Operation(summary = "List categories")
     @GetMapping
     public ResponseEntity<List<CategoryResponse>> getAllCategories() {
         return ResponseEntity.ok(lookupService.getAllCategories());
     }
 
+    @Operation(summary = "Create category (ADMIN only)")
     @PostMapping
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(lookupService.createCategory(request));
     }
 
+    @Operation(summary = "Update category (ADMIN only)")
     @PutMapping("/{id}")
     public ResponseEntity<CategoryResponse> updateCategory(
             @PathVariable @Positive(message = "Category ID must be positive") Long id,
@@ -50,6 +56,7 @@ public class CategoryController {
         return ResponseEntity.ok(lookupService.updateCategory(id, request));
     }
 
+    @Operation(summary = "Delete category (ADMIN only; blocked if referenced)")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(
             @PathVariable @Positive(message = "Category ID must be positive") Long id) {
