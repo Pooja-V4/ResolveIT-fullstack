@@ -1,0 +1,838 @@
+{
+  "info": {
+    "_postman_id": "7f3c8e2a-9c5d-4d6f-9c83-21f4b8761a10",
+    "name": "WORKDESK – Support Ticket Management System API",
+    "description": "Complete importable Postman Collection v2.1 for ResolveIT (WORKDESK) Spring Boot + PostgreSQL backend covering Authentication, Employees, Tickets, Assignment, Status, History, Categories, Priorities, and Dashboard Analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "refreshToken", "value": "", "type": "string" },
+    { "key": "ticketId", "value": "1", "type": "string" },
+    { "key": "employeeId", "value": "1", "type": "string" },
+    { "key": "agentId", "value": "2", "type": "string" },
+    { "key": "categoryId", "value": "3", "type": "string" },
+    { "key": "priorityId", "value": "3", "type": "string" },
+    { "key": "statusId", "value": "2", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "description": "JWT authentication, refresh token rotation, logout revocation, and current employee profile.",
+      "item": [
+        {
+          "name": "Login (Admin / Agent / Employee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.environment.set('accessToken', data.accessToken);",
+                  "    pm.environment.set('refreshToken', data.refreshToken);",
+                  "    pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@workdesk.com\",\n  \"password\": \"Admin@123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Login Success",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"refreshToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresInMs\": 900000,\n  \"employee\": {\n    \"employeeId\": 3,\n    \"name\": \"Aarav Sharma\",\n    \"email\": \"admin@workdesk.com\",\n    \"role\": \"ADMIN\",\n    \"active\": true\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized - Invalid Credentials",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"timestamp\": \"2026-12-12T18:00:00\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Invalid email or password\",\n  \"path\": \"/api/v1/auth/login\",\n  \"validationDetails\": {}\n}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh Access Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.environment.set('accessToken', data.accessToken);",
+                  "    pm.environment.set('refreshToken', data.refreshToken);",
+                  "    pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', data.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Tokens Rotated",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"accessToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"refreshToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n  \"tokenType\": \"Bearer\",\n  \"expiresInMs\": 900000,\n  \"employee\": {\n    \"employeeId\": 3,\n    \"name\": \"Aarav Sharma\",\n    \"email\": \"admin@workdesk.com\",\n    \"role\": \"ADMIN\",\n    \"active\": true\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Current Employee Profile (/me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Current Profile",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"employeeId\": 3,\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"admin@workdesk.com\",\n  \"role\": \"ADMIN\",\n  \"active\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout (Revoke Tokens)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            }
+          },
+          "response": [
+            {
+              "name": "204 No Content - Logged Out",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Employees",
+      "description": "Employee directory, role updates, activation status, and administrative CRUD.",
+      "item": [
+        {
+          "name": "List All Employees (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees?role=SUPPORT_AGENT&active=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees"],
+              "query": [
+                { "key": "role", "value": "SUPPORT_AGENT" },
+                { "key": "active", "value": "true" }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Employee List",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"employeeId\": 2,\n    \"name\": \"Priya Nair\",\n    \"email\": \"agent@workdesk.com\",\n    \"role\": \"SUPPORT_AGENT\",\n    \"active\": true\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Employee By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "{{employeeId}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Employee Details",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"employeeId\": 1,\n  \"name\": \"Meera Kulkarni\",\n  \"email\": \"employee@workdesk.com\",\n  \"role\": \"EMPLOYEE\",\n  \"active\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Employee (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Verma\",\n  \"email\": \"rohan.verma@workdesk.com\",\n  \"role\": \"EMPLOYEE\",\n  \"active\": true,\n  \"password\": \"TempPassword123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Employee Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"employeeId\": 4,\n  \"name\": \"Rohan Verma\",\n  \"email\": \"rohan.verma@workdesk.com\",\n  \"role\": \"EMPLOYEE\",\n  \"active\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Employee (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rohan Verma\",\n  \"email\": \"rohan.verma@workdesk.com\",\n  \"role\": \"SUPPORT_AGENT\",\n  \"active\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "{{employeeId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Employee Role (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"SUPPORT_AGENT\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/{{employeeId}}/role",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "{{employeeId}}", "role"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activate / Deactivate Employee (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/{{employeeId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "{{employeeId}}", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Employee (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "employees", "{{employeeId}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "409 Conflict - Historical References Exist",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"timestamp\": \"2026-12-12T18:00:00\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Employee cannot be deleted because historical ticket or audit records reference this employee. Deactivate the employee instead.\",\n  \"path\": \"/api/v1/employees/1\",\n  \"validationDetails\": {}\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Tickets",
+      "description": "Support ticket creation, search/filtering/pagination, update, and deletion policies.",
+      "item": [
+        {
+          "name": "Create Ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.environment.set('ticketId', data.ticketId);",
+                  "    pm.collectionVariables.set('ticketId', data.ticketId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Laptop VPN disconnects every 10 minutes\",\n  \"description\": \"Corporate VPN drops repeatedly when switching between Wi-Fi access points on floor 3.\",\n  \"categoryId\": {{categoryId}},\n  \"priorityId\": {{priorityId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Ticket Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ticketId\": 1,\n  \"title\": \"Laptop VPN disconnects every 10 minutes\",\n  \"description\": \"Corporate VPN drops repeatedly when switching between Wi-Fi access points on floor 3.\",\n  \"createdBy\": {\n    \"employeeId\": 1,\n    \"name\": \"Meera Kulkarni\",\n    \"email\": \"employee@workdesk.com\",\n    \"role\": \"EMPLOYEE\"\n  },\n  \"assignedTo\": null,\n  \"category\": { \"categoryId\": 3, \"categoryName\": \"NETWORK\" },\n  \"priority\": { \"priorityId\": 3, \"priorityName\": \"HIGH\" },\n  \"status\": { \"statusId\": 1, \"statusName\": \"OPEN\" },\n  \"createdAt\": \"2026-12-12T18:00:00\",\n  \"updatedAt\": \"2026-12-12T18:00:00\"\n}"
+            },
+            {
+              "name": "400 Bad Request - Validation Error",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"timestamp\": \"2026-12-12T18:00:00\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed for request payload\",\n  \"path\": \"/api/v1/tickets\",\n  \"validationDetails\": {\n    \"title\": \"Ticket title is required\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Search, Filter & Paginate Tickets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets?status=OPEN&priority=HIGH&page=0&size=10&sortBy=createdAt&sortDirection=DESC",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets"],
+              "query": [
+                { "key": "search", "value": "VPN", "disabled": true },
+                { "key": "status", "value": "OPEN" },
+                { "key": "priority", "value": "HIGH" },
+                { "key": "category", "value": "NETWORK", "disabled": true },
+                { "key": "employeeId", "value": "1", "disabled": true },
+                { "key": "assignedTo", "value": "2", "disabled": true },
+                { "key": "fromDate", "value": "2026-12-01", "disabled": true },
+                { "key": "toDate", "value": "2026-12-31", "disabled": true },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" },
+                { "key": "sortBy", "value": "createdAt" },
+                { "key": "sortDirection", "value": "DESC" }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Paginated Tickets",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"content\": [],\n  \"currentPage\": 0,\n  \"pageSize\": 10,\n  \"totalElements\": 1,\n  \"totalPages\": 1,\n  \"lastPage\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Ticket By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets", "{{ticketId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Ticket",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Laptop VPN disconnects every 5 minutes\",\n  \"description\": \"Updated diagnostics: occurs on both Wi-Fi and docked Ethernet on floor 3.\",\n  \"categoryId\": {{categoryId}},\n  \"priorityId\": {{priorityId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets", "{{ticketId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Ticket (ADMIN; 409 if History Exists)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets", "{{ticketId}}"]
+            }
+          },
+          "response": [
+            {
+              "name": "409 Conflict - Audit History Protected",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"timestamp\": \"2026-12-12T18:00:00\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Ticket cannot be deleted because immutable audit history records reference this ticket. Close the ticket instead.\",\n  \"path\": \"/api/v1/tickets/1\",\n  \"validationDetails\": {}\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Ticket Assignment",
+      "description": "Assign/unassign tickets, view agent workload queue, and inspect assignment history.",
+      "item": [
+        {
+          "name": "Assign Ticket to Support Agent (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentId\": {{agentId}},\n  \"remarks\": \"Assigned to network support specialist\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/assign",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets", "{{ticketId}}", "assign"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Ticket Assigned",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"ticketId\": 1,\n  \"title\": \"Laptop VPN disconnects every 10 minutes\",\n  \"assignedTo\": {\n    \"employeeId\": 2,\n    \"name\": \"Priya Nair\",\n    \"email\": \"agent@workdesk.com\",\n    \"role\": \"SUPPORT_AGENT\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unassign Ticket (ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Rebalancing support queue workload\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/unassign",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets", "{{ticketId}}", "unassign"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Agent Assigned Queue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/agents/tickets?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "agents", "tickets"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Ticket Assignment History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/assignment-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets", "{{ticketId}}", "assignment-history"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Assignment History",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"assignmentHistoryId\": 1,\n    \"ticketId\": 1,\n    \"previousAgent\": null,\n    \"newAgent\": {\n      \"employeeId\": 2,\n      \"name\": \"Priya Nair\",\n      \"email\": \"agent@workdesk.com\",\n      \"role\": \"SUPPORT_AGENT\"\n    },\n    \"changedBy\": {\n      \"employeeId\": 3,\n      \"name\": \"Aarav Sharma\",\n      \"email\": \"admin@workdesk.com\",\n      \"role\": \"ADMIN\"\n    },\n    \"changedAt\": \"2026-12-12T18:10:00\",\n    \"remarks\": \"Assigned to network support specialist\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Ticket Status",
+      "description": "Ticket status lookup and workflow transitions.",
+      "item": [
+        {
+          "name": "List Ticket Statuses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ticket-statuses",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "ticket-statuses"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Ticket Statuses",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  { \"statusId\": 1, \"statusName\": \"OPEN\" },\n  { \"statusId\": 2, \"statusName\": \"IN_PROGRESS\" },\n  { \"statusId\": 3, \"statusName\": \"RESOLVED\" },\n  { \"statusId\": 4, \"statusName\": \"CLOSED\" }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Update Ticket Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statusId\": {{statusId}},\n  \"remarks\": \"Work has started\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets", "{{ticketId}}", "status"]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Invalid Status Transition",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"timestamp\": \"2026-12-12T18:15:00\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Invalid status transition from 'OPEN' to 'CLOSED'\",\n  \"path\": \"/api/v1/tickets/1/status\",\n  \"validationDetails\": {}\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Ticket History",
+      "description": "Immutable ticket status transition audit trail.",
+      "item": [
+        {
+          "name": "Get Ticket Status History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tickets/{{ticketId}}/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tickets", "{{ticketId}}", "history"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Status History",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"historyId\": 1,\n    \"ticketId\": 1,\n    \"previousStatus\": null,\n    \"newStatus\": { \"statusId\": 1, \"statusName\": \"OPEN\" },\n    \"changedBy\": {\n      \"employeeId\": 1,\n      \"name\": \"Meera Kulkarni\",\n      \"email\": \"employee@workdesk.com\",\n      \"role\": \"EMPLOYEE\"\n    },\n    \"changedAt\": \"2026-12-12T18:00:00\",\n    \"remarks\": \"Ticket created\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Categories",
+      "description": "PostgreSQL-backed ticket category lookup and admin CRUD.",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "categories"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Category List",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  { \"categoryId\": 1, \"categoryName\": \"HARDWARE\" },\n  { \"categoryId\": 3, \"categoryName\": \"NETWORK\" },\n  { \"categoryId\": 4, \"categoryName\": \"OTHER\" },\n  { \"categoryId\": 2, \"categoryName\": \"SOFTWARE\" }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Create Category (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"SECURITY\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "categories"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Category (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"IT_SECURITY\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "categories", "{{categoryId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Category (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "categories", "{{categoryId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "8. Priorities",
+      "description": "PostgreSQL-backed ticket priority lookup.",
+      "item": [
+        {
+          "name": "List Priorities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/priorities",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "priorities"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Priority List",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  { \"priorityId\": 1, \"priorityName\": \"LOW\" },\n  { \"priorityId\": 2, \"priorityName\": \"MEDIUM\" },\n  { \"priorityId\": 3, \"priorityName\": \"HIGH\" }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Dashboard",
+      "description": "Role-scoped database-aggregated dashboard analytics.",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "summary"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Dashboard Summary",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"totalTickets\": 12,\n  \"openTickets\": 4,\n  \"inProgressTickets\": 3,\n  \"resolvedTickets\": 3,\n  \"closedTickets\": 2,\n  \"highPriorityTickets\": 4,\n  \"assignedToMeTickets\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Status Counts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/status-counts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "status-counts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Priority Counts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/priority-counts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "priority-counts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Category Counts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dashboard/category-counts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dashboard", "category-counts"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
