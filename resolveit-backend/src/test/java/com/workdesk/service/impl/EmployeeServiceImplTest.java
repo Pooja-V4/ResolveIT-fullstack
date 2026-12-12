@@ -1,6 +1,7 @@
 package com.workdesk.service.impl;
 
 import com.workdesk.dto.request.CreateEmployeeRequest;
+import com.workdesk.dto.request.UpdateEmployeeRequest;
 import com.workdesk.dto.request.UpdateEmployeeRoleRequest;
 import com.workdesk.dto.request.UpdateEmployeeStatusRequest;
 import com.workdesk.dto.response.EmployeeResponse;
@@ -10,6 +11,7 @@ import com.workdesk.exception.BusinessRuleException;
 import com.workdesk.exception.DuplicateResourceException;
 import com.workdesk.exception.ForbiddenException;
 import com.workdesk.exception.ResourceConflictException;
+import com.workdesk.exception.ResourceNotFoundException;
 import com.workdesk.mapper.EmployeeMapper;
 import com.workdesk.repository.EmployeeRepository;
 import com.workdesk.repository.TicketAssignmentHistoryRepository;
@@ -22,9 +24,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -137,5 +141,38 @@ class EmployeeServiceImplTest {
                 .hasMessageContaining("Deactivate the employee instead");
 
         verify(employeeRepository, never()).delete(any());
+    }
+
+    @Test
+    void getAllUpdateAndDeleteEmployee_shouldFilterAndEnforceConstraints() {
+        Employee inactive = new Employee("Vikram Rao", "vikram@workdesk.com", Role.SUPPORT_AGENT, false);
+        inactive.setEmployeeId(3L);
+
+        when(currentUserService.requireAdmin()).thenReturn(admin);
+        when(employeeRepository.findAll(any(Sort.class))).thenReturn(List.of(admin, agent, inactive));
+
+        List<EmployeeResponse> activeAgents = employeeService.getAllEmployees(Role.SUPPORT_AGENT, true);
+        assertThat(activeAgents).hasSize(1);
+        assertThat(activeAgents.get(0).employeeId()).isEqualTo(2L);
+
+        when(employeeRepository.findById(2L)).thenReturn(Optional.of(agent));
+        when(employeeRepository.existsByEmailIgnoreCaseAndEmployeeIdNot("aarav@workdesk.com", 2L)).thenReturn(true);
+        assertThatThrownBy(() -> employeeService.updateEmployee(
+                2L, new UpdateEmployeeRequest("Priya", "aarav@workdesk.com", Role.SUPPORT_AGENT, true)))
+                .isInstanceOf(DuplicateResourceException.class);
+
+        when(employeeRepository.findById(3L)).thenReturn(Optional.of(inactive));
+        when(ticketRepository.existsByEmployeeEmployeeId(3L)).thenReturn(false);
+        when(ticketRepository.existsByAssignedToEmployeeEmployeeId(3L)).thenReturn(false);
+        when(statusHistoryRepository.existsByChangedByEmployeeEmployeeId(3L)).thenReturn(false);
+        when(assignmentHistoryRepository.existsByChangedByEmployeeEmployeeId(3L)).thenReturn(false);
+        when(assignmentHistoryRepository.existsByPreviousAgentEmployeeIdOrNewAgentEmployeeId(3L, 3L)).thenReturn(false);
+
+        employeeService.deleteEmployee(3L);
+        verify(employeeRepository).delete(inactive);
+
+        when(employeeRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> employeeService.deleteEmployee(99L))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 }
