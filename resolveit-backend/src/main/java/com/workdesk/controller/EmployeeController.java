@@ -8,8 +8,10 @@ import com.workdesk.dto.response.EmployeeResponse;
 import com.workdesk.enums.Role;
 import com.workdesk.service.EmployeeService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -28,6 +30,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/v1/employees")
+@Validated
 public class EmployeeController {
 
     private final EmployeeService employeeService;
@@ -44,7 +47,8 @@ public class EmployeeController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EmployeeResponse> getEmployeeById(@PathVariable Long id) {
+    public ResponseEntity<EmployeeResponse> getEmployeeById(
+            @PathVariable @Positive(message = "Employee ID must be positive") Long id) {
         return ResponseEntity.ok(employeeService.getEmployeeById(id));
     }
 
@@ -55,27 +59,28 @@ public class EmployeeController {
 
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponse> updateEmployee(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Employee ID must be positive") Long id,
             @Valid @RequestBody UpdateEmployeeRequest request) {
         return ResponseEntity.ok(employeeService.updateEmployee(id, request));
     }
 
     @PatchMapping("/{id}/role")
     public ResponseEntity<EmployeeResponse> updateEmployeeRole(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Employee ID must be positive") Long id,
             @Valid @RequestBody UpdateEmployeeRoleRequest request) {
         return ResponseEntity.ok(employeeService.updateEmployeeRole(id, request));
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<EmployeeResponse> updateEmployeeStatus(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Employee ID must be positive") Long id,
             @Valid @RequestBody UpdateEmployeeStatusRequest request) {
         return ResponseEntity.ok(employeeService.updateEmployeeStatus(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteEmployee(
+            @PathVariable @Positive(message = "Employee ID must be positive") Long id) {
         employeeService.deleteEmployee(id);
         return ResponseEntity.noContent().build();
     }

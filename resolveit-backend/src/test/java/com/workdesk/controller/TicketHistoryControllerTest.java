@@ -1,14 +1,18 @@
 package com.workdesk.controller;
 
+import com.workdesk.config.SecurityConfig;
 import com.workdesk.dto.response.EmployeeSummaryResponse;
 import com.workdesk.dto.response.TicketStatusHistoryResponse;
 import com.workdesk.dto.response.TicketStatusResponse;
 import com.workdesk.enums.Role;
+import com.workdesk.security.JwtAuthenticationFilter;
 import com.workdesk.service.TicketHistoryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -20,7 +24,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(TicketHistoryController.class)
+@WebMvcTest(
+        value = TicketHistoryController.class,
+        excludeFilters = @ComponentScan.Filter(
+                type = FilterType.ASSIGNABLE_TYPE,
+                classes = {SecurityConfig.class, JwtAuthenticationFilter.class}
+        )
+)
 @AutoConfigureMockMvc(addFilters = false)
 class TicketHistoryControllerTest {
 

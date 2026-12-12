@@ -22,6 +22,12 @@ public record CreateEmployeeRequest(
         @NotNull(message = "Employee role is required")
         Role role,
 
-        Boolean active
+        Boolean active,
+
+        @Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters")
+        String password
 ) {
+    public CreateEmployeeRequest(String name, String email, Role role, Boolean active) {
+        this(name, email, role, active, null);
+    }
 }

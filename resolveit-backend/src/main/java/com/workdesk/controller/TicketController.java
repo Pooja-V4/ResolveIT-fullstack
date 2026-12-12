@@ -8,8 +8,10 @@ import com.workdesk.dto.response.PagedResponse;
 import com.workdesk.dto.response.TicketResponse;
 import com.workdesk.service.TicketService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/v1/tickets")
+@Validated
 public class TicketController {
 
     private final TicketService ticketService;
@@ -47,8 +50,8 @@ public class TicketController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String priority,
             @RequestParam(required = false) String category,
-            @RequestParam(required = false) Long employeeId,
-            @RequestParam(required = false) Long assignedTo,
+            @RequestParam(required = false) @Positive(message = "Employee ID must be positive") Long employeeId,
+            @RequestParam(required = false) @Positive(message = "Assigned agent ID must be positive") Long assignedTo,
             @RequestParam(required = false) String fromDate,
             @RequestParam(required = false) String toDate,
             @RequestParam(defaultValue = "createdAt") String sortBy,
@@ -74,26 +77,28 @@ public class TicketController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TicketResponse> getTicketById(@PathVariable Long id) {
+    public ResponseEntity<TicketResponse> getTicketById(
+            @PathVariable @Positive(message = "Ticket ID must be positive") Long id) {
         return ResponseEntity.ok(ticketService.getTicketById(id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<TicketResponse> updateTicket(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Ticket ID must be positive") Long id,
             @Valid @RequestBody UpdateTicketRequest request) {
         return ResponseEntity.ok(ticketService.updateTicket(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTicket(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteTicket(
+            @PathVariable @Positive(message = "Ticket ID must be positive") Long id) {
         ticketService.deleteTicket(id);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<TicketResponse> updateTicketStatus(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Ticket ID must be positive") Long id,
             @Valid @RequestBody UpdateTicketStatusRequest request) {
         return ResponseEntity.ok(ticketService.updateTicketStatus(id, request));
     }

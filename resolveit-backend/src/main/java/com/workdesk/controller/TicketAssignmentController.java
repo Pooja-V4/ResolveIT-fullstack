@@ -7,7 +7,9 @@ import com.workdesk.dto.response.TicketAssignmentHistoryResponse;
 import com.workdesk.dto.response.TicketResponse;
 import com.workdesk.service.TicketAssignmentService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,6 +26,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/v1")
+@Validated
 public class TicketAssignmentController {
 
     private final TicketAssignmentService ticketAssignmentService;
@@ -34,14 +37,14 @@ public class TicketAssignmentController {
 
     @PatchMapping("/tickets/{id}/assign")
     public ResponseEntity<TicketResponse> assignTicket(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Ticket ID must be positive") Long id,
             @Valid @RequestBody AssignTicketRequest request) {
         return ResponseEntity.ok(ticketAssignmentService.assignTicket(id, request));
     }
 
     @PatchMapping("/tickets/{id}/unassign")
     public ResponseEntity<TicketResponse> unassignTicket(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Ticket ID must be positive") Long id,
             @Valid @RequestBody(required = false) UnassignTicketRequest request) {
         return ResponseEntity.ok(ticketAssignmentService.unassignTicket(id, request));
     }
@@ -55,7 +58,7 @@ public class TicketAssignmentController {
 
     @GetMapping("/tickets/{id}/assignment-history")
     public ResponseEntity<List<TicketAssignmentHistoryResponse>> getTicketAssignmentHistory(
-            @PathVariable Long id) {
+            @PathVariable @Positive(message = "Ticket ID must be positive") Long id) {
         return ResponseEntity.ok(ticketAssignmentService.getTicketAssignmentHistory(id));
     }
 }

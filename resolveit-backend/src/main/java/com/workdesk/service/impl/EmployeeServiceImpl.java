@@ -20,6 +20,7 @@ import com.workdesk.repository.TicketStatusHistoryRepository;
 import com.workdesk.security.CurrentUserService;
 import com.workdesk.service.EmployeeService;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,19 +39,22 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final TicketAssignmentHistoryRepository ticketAssignmentHistoryRepository;
     private final EmployeeMapper employeeMapper;
     private final CurrentUserService currentUserService;
+    private final PasswordEncoder passwordEncoder;
 
     public EmployeeServiceImpl(EmployeeRepository employeeRepository,
                                TicketRepository ticketRepository,
                                TicketStatusHistoryRepository ticketStatusHistoryRepository,
                                TicketAssignmentHistoryRepository ticketAssignmentHistoryRepository,
                                EmployeeMapper employeeMapper,
-                               CurrentUserService currentUserService) {
+                               CurrentUserService currentUserService,
+                               PasswordEncoder passwordEncoder) {
         this.employeeRepository = employeeRepository;
         this.ticketRepository = ticketRepository;
         this.ticketStatusHistoryRepository = ticketStatusHistoryRepository;
         this.ticketAssignmentHistoryRepository = ticketAssignmentHistoryRepository;
         this.employeeMapper = employeeMapper;
         this.currentUserService = currentUserService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -87,6 +91,9 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
 
         Employee employee = employeeMapper.toEntity(request);
+        if (request.password() != null && !request.password().isBlank()) {
+            employee.setPasswordHash(passwordEncoder.encode(request.password()));
+        }
         Employee saved = employeeRepository.save(employee);
         return employeeMapper.toResponse(saved);
     }

@@ -1,6 +1,6 @@
 # ResolveIT (WORKDESK) – Backend REST API Documentation
 
-> **Status:** Phase 15 Complete (Role-Scoped Dashboard Analytics APIs added). Updated incrementally as each controller phase is implemented.
+> **Status:** Phase 18 Complete (Jakarta Bean Validation hardened across all request DTOs, path IDs, and query parameters). Updated incrementally as each controller phase is implemented.
 
 ## Base Conventions
 
@@ -543,6 +543,62 @@ All dashboard endpoints execute PostgreSQL `COUNT` and `GROUP BY` aggregations s
 
 ---
 
+## 7. Authentication & Security APIs (`/api/v1/auth`)
+
+### 7.1 Login (Public)
+- **Method & Path:** `POST /api/v1/auth/login`
+- **Request Body:**
+
+```json
+{
+  "email": "aarav.sharma@workdesk.com",
+  "password": "Password123!"
+}
+```
+
+- **Success Response:** `200 OK`
+
+```json
+{
+  "accessToken": "<jwt-access-token>",
+  "refreshToken": "<jwt-refresh-token>",
+  "tokenType": "Bearer",
+  "expiresInMs": 900000,
+  "employee": {
+    "employeeId": 1,
+    "name": "Aarav Sharma",
+    "email": "aarav.sharma@workdesk.com",
+    "role": "ADMIN",
+    "active": true
+  }
+}
+```
+
+### 7.2 Refresh Token (Public; rotates refresh token)
+- **Method & Path:** `POST /api/v1/auth/refresh`
+- **Request Body:**
+
+```json
+{
+  "refreshToken": "<jwt-refresh-token>"
+}
+```
+
+- **Success Response:** `200 OK` (returns a new `AuthResponse` and revokes the previous refresh token)
+
+### 7.3 Logout (Authenticated)
+- **Method & Path:** `POST /api/v1/auth/logout`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Request Body (optional):** `{ "refreshToken": "<jwt-refresh-token>" }`
+- **Success Response:** `204 No Content` (revokes supplied access and refresh tokens)
+
+### 7.4 Current Employee Profile (Authenticated)
+- **Method & Path:** `GET /api/v1/auth/me`
+- **Headers:** `Authorization: Bearer <access_token>`
+- **Success Response:** `200 OK` (returns `EmployeeResponse`)
+
+---
+
 ## Upcoming Endpoint Groups
 
-- **Authentication (`/api/v1/auth/*`)** — Phase 16
+- **Swagger / OpenAPI Bearer Auth Configuration** — Phase 19
