@@ -1,0 +1,43 @@
+# ==============================================================================
+# ResolveIT (WORKDESK) - Backend Configuration Template
+# Copy this file to application.properties (never commit real secrets).
+# All sensitive values support environment variables.
+# ==============================================================================
+
+# Server Configuration
+server.port=${SERVER_PORT:8081}
+spring.application.name=workdesk-backend
+
+# PostgreSQL DataSource Configuration
+spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/workdesk_db}
+spring.datasource.username=${DB_USERNAME:postgres}
+spring.datasource.password=${DB_PASSWORD}
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# HikariCP Connection Pool Tuning
+spring.datasource.hikari.pool-name=WorkdeskHikariPool
+spring.datasource.hikari.maximum-pool-size=10
+spring.datasource.hikari.minimum-idle=2
+spring.datasource.hikari.connection-timeout=30000
+spring.datasource.hikari.idle-timeout=600000
+spring.datasource.hikari.max-lifetime=1800000
+
+# JPA / Hibernate Configuration
+# Database schema is managed externally; Hibernate validates mappings by default.
+spring.jpa.hibernate.ddl-auto=${JPA_DDL_AUTO:validate}
+spring.jpa.open-in-view=false
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.jdbc.time_zone=UTC
+
+# JWT Security Configuration (requires >= 32-byte / 256-bit secret via JWT_SECRET env var)
+app.jwt.secret=${JWT_SECRET}
+app.jwt.access-token-expiration-ms=${JWT_ACCESS_EXPIRATION_MS:900000}
+app.jwt.refresh-token-expiration-ms=${JWT_REFRESH_EXPIRATION_MS:604800000}
+
+# CORS Configuration (React + TypeScript Frontend)
+app.cors.allowed-origins=${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+
+# Springdoc OpenAPI / Swagger UI
+springdoc.api-docs.path=/v3/api-docs
+springdoc.swagger-ui.path=/swagger-ui/index.html
