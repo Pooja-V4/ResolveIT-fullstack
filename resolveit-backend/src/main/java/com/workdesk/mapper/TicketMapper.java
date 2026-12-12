@@ -2,11 +2,13 @@ package com.workdesk.mapper;
 
 import com.workdesk.dto.request.CreateTicketRequest;
 import com.workdesk.dto.request.UpdateTicketRequest;
+import com.workdesk.dto.response.TicketAssignmentHistoryResponse;
 import com.workdesk.dto.response.TicketResponse;
 import com.workdesk.dto.response.TicketStatusHistoryResponse;
 import com.workdesk.entity.Employee;
 import com.workdesk.entity.Priority;
 import com.workdesk.entity.Ticket;
+import com.workdesk.entity.TicketAssignmentHistory;
 import com.workdesk.entity.TicketCategory;
 import com.workdesk.entity.TicketStatus;
 import com.workdesk.entity.TicketStatusHistory;
@@ -83,6 +85,21 @@ public class TicketMapper {
                 history.getTicket() != null ? history.getTicket().getTicketId() : null,
                 lookupMapper.toStatusResponse(history.getPreviousStatus()),
                 lookupMapper.toStatusResponse(history.getNewStatus()),
+                employeeMapper.toSummary(history.getChangedByEmployee()),
+                history.getChangedAt(),
+                history.getRemarks()
+        );
+    }
+
+    public TicketAssignmentHistoryResponse toAssignmentHistoryResponse(TicketAssignmentHistory history) {
+        if (history == null) {
+            return null;
+        }
+        return new TicketAssignmentHistoryResponse(
+                history.getAssignmentHistoryId(),
+                history.getTicket() != null ? history.getTicket().getTicketId() : null,
+                employeeMapper.toSummary(history.getPreviousAgent()),
+                employeeMapper.toSummary(history.getNewAgent()),
                 employeeMapper.toSummary(history.getChangedByEmployee()),
                 history.getChangedAt(),
                 history.getRemarks()

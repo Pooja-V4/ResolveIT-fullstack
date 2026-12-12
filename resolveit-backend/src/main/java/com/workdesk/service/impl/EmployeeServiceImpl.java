@@ -14,6 +14,7 @@ import com.workdesk.exception.ResourceConflictException;
 import com.workdesk.exception.ResourceNotFoundException;
 import com.workdesk.mapper.EmployeeMapper;
 import com.workdesk.repository.EmployeeRepository;
+import com.workdesk.repository.TicketAssignmentHistoryRepository;
 import com.workdesk.repository.TicketRepository;
 import com.workdesk.repository.TicketStatusHistoryRepository;
 import com.workdesk.security.CurrentUserService;
@@ -34,17 +35,20 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final TicketRepository ticketRepository;
     private final TicketStatusHistoryRepository ticketStatusHistoryRepository;
+    private final TicketAssignmentHistoryRepository ticketAssignmentHistoryRepository;
     private final EmployeeMapper employeeMapper;
     private final CurrentUserService currentUserService;
 
     public EmployeeServiceImpl(EmployeeRepository employeeRepository,
                                TicketRepository ticketRepository,
                                TicketStatusHistoryRepository ticketStatusHistoryRepository,
+                               TicketAssignmentHistoryRepository ticketAssignmentHistoryRepository,
                                EmployeeMapper employeeMapper,
                                CurrentUserService currentUserService) {
         this.employeeRepository = employeeRepository;
         this.ticketRepository = ticketRepository;
         this.ticketStatusHistoryRepository = ticketStatusHistoryRepository;
+        this.ticketAssignmentHistoryRepository = ticketAssignmentHistoryRepository;
         this.employeeMapper = employeeMapper;
         this.currentUserService = currentUserService;
     }
@@ -169,6 +173,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     private boolean hasHistoricalReferences(Long employeeId) {
         return ticketRepository.existsByEmployeeEmployeeId(employeeId)
                 || ticketRepository.existsByAssignedToEmployeeEmployeeId(employeeId)
-                || ticketStatusHistoryRepository.existsByChangedByEmployeeEmployeeId(employeeId);
+                || ticketStatusHistoryRepository.existsByChangedByEmployeeEmployeeId(employeeId)
+                || ticketAssignmentHistoryRepository.existsByChangedByEmployeeEmployeeId(employeeId)
+                || ticketAssignmentHistoryRepository.existsByPreviousAgentEmployeeIdOrNewAgentEmployeeId(
+                        employeeId, employeeId);
     }
 }

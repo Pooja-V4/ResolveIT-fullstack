@@ -73,6 +73,9 @@ public class Ticket {
     @OneToMany(mappedBy = "ticket", fetch = FetchType.LAZY)
     private List<TicketStatusHistory> statusHistoryRecords = new ArrayList<>();
 
+    @OneToMany(mappedBy = "ticket", fetch = FetchType.LAZY)
+    private List<TicketAssignmentHistory> assignmentHistoryRecords = new ArrayList<>();
+
     public Ticket() {
     }
 
@@ -183,6 +186,14 @@ public class Ticket {
 
     public void setStatusHistoryRecords(List<TicketStatusHistory> statusHistoryRecords) {
         this.statusHistoryRecords = statusHistoryRecords;
+    }
+
+    public List<TicketAssignmentHistory> getAssignmentHistoryRecords() {
+        return assignmentHistoryRecords;
+    }
+
+    public void setAssignmentHistoryRecords(List<TicketAssignmentHistory> assignmentHistoryRecords) {
+        this.assignmentHistoryRecords = assignmentHistoryRecords;
     }
 
     @Override

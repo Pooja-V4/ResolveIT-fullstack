@@ -51,6 +51,9 @@ public class Employee {
     @OneToMany(mappedBy = "changedByEmployee", fetch = FetchType.LAZY)
     private List<TicketStatusHistory> statusHistoryRecords = new ArrayList<>();
 
+    @OneToMany(mappedBy = "changedByEmployee", fetch = FetchType.LAZY)
+    private List<TicketAssignmentHistory> assignmentHistoryRecords = new ArrayList<>();
+
     public Employee() {
     }
 
@@ -123,6 +126,14 @@ public class Employee {
 
     public void setStatusHistoryRecords(List<TicketStatusHistory> statusHistoryRecords) {
         this.statusHistoryRecords = statusHistoryRecords;
+    }
+
+    public List<TicketAssignmentHistory> getAssignmentHistoryRecords() {
+        return assignmentHistoryRecords;
+    }
+
+    public void setAssignmentHistoryRecords(List<TicketAssignmentHistory> assignmentHistoryRecords) {
+        this.assignmentHistoryRecords = assignmentHistoryRecords;
     }
 
     @Override

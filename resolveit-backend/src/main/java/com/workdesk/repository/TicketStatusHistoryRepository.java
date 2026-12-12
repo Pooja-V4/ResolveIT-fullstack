@@ -14,6 +14,8 @@ public interface TicketStatusHistoryRepository extends JpaRepository<TicketStatu
     @EntityGraph(attributePaths = {"previousStatus", "newStatus", "changedByEmployee"})
     List<TicketStatusHistory> findByTicketTicketIdOrderByChangedAtAscHistoryIdAsc(Long ticketId);
 
+    boolean existsByTicketTicketId(Long ticketId);
+
     boolean existsByChangedByEmployeeEmployeeId(Long employeeId);
 
     boolean existsByPreviousStatusStatusIdOrNewStatusStatusId(Long previousStatusId, Long newStatusId);
